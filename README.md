@@ -105,6 +105,7 @@ Application IDs are `com.example.raad_driver` and `com.example.raad_parent` for 
 
 - Branches describe the work only, with no task ID: `feat/save-bus-location`.
 - Commit and PR titles describe the change, with no task ID: `feat(api): save latest bus position`.
+- `npm install` enables the pre-commit hook. It runs Prettier and `dart format` on staged files.
 - `main` only accepts pull requests with green CI. CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`:
   - **API, admin and shared package:** formatting, then `turbo run lint typecheck test build`.
   - **Flutter apps:** generated design tokens up to date (this job has Dart, which the generator uses to format its Dart output), `flutter analyze app` and `flutter test` in each package.

@@ -20,14 +20,21 @@
     "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "tokens": "node shared/design/build-tokens.mjs"
+    "tokens": "node shared/design/build-tokens.mjs",
+    "prepare": "husky"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Eng-Mohamed-abdirahman/raad.git"
   },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,json,md}": "prettier --write",
+    "*.dart": "dart format"
+  },
   "devDependencies": {
     "@typescript/native": "npm:typescript@^7.0.2",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.1",
     "turbo": "^2.11.11",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
