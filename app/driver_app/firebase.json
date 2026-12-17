@@ -1,0 +1,1 @@
+{"flutter":{"platforms":{"android":{"default":{"projectId":"raad-dev","appId":"1:110733000751:android:a8e065d6ab7286cc9486da","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"raad-dev","configurations":{"android":"1:110733000751:android:a8e065d6ab7286cc9486da","ios":"1:110733000751:ios:e388aafee4382dca9486da"}}}}}}
