@@ -31,10 +31,6 @@ async function connectRedis(url: string): Promise<Redis> {
 }
 
 export async function connectDatabases(): Promise<void> {
-  if (!env.MONGODB_URI) {
-    throw new Error('MONGODB_URI is required (see backend/.env.example)');
-  }
-
   await mongoose.connect(env.MONGODB_URI, {
     serverSelectionTimeoutMS: CONNECT_TIMEOUT_MS,
   });

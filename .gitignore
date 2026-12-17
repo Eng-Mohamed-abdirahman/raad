@@ -31,6 +31,7 @@ android/key.properties
 !.env.example
 env/*.json
 **/env/*.json
+!/env/dev.example.json
 
 # Logs and OS files
 npm-debug.log*
