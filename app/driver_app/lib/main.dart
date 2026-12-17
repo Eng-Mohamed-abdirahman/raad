@@ -1,8 +1,12 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:raad_core/raad_core.dart';
+import 'package:raad_driver/firebase_options.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const RaadDriverApp());
 }
 
@@ -42,13 +46,14 @@ class DriverHomeScreen extends StatelessWidget {
             IconButton(
               tooltip: 'Design system',
               icon: const RaadIcon(RaadIcons.layers, color: RaadColors.white),
-              onPressed: () => Navigator.of(
-                context,
-              ).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const RaadDesignSystemScreen(),
-                ),
-              ),
+              onPressed: () =>
+                  Navigator.of(
+                    context,
+                  ).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RaadDesignSystemScreen(),
+                    ),
+                  ),
             ),
         ],
       ),
