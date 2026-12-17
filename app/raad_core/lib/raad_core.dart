@@ -4,6 +4,7 @@
 /// - `models/`, `api/`, `socket/`, `auth/`: filled in by later tasks.
 library;
 
+export 'config/raad_endpoints.dart';
 export 'debug/design_system_screen.dart';
 export 'theme/generated/raad_icons.dart';
 export 'theme/generated/raad_text.dart';

@@ -89,11 +89,14 @@ Design tokens: `shared/design/tokens.json` and `shared/design/icons.json` are th
 
 TypeScript: `tsc` is TypeScript 7 (installed as `@typescript/native`). The `typescript` package is aliased to `@typescript/typescript6`, because typescript-eslint and Next.js still need the TypeScript 6 API.
 
-Flutter apps:
+Copy `env/dev.example.json` to `env/dev.json` before running the Flutter apps.
+The example uses the Android emulator's address for the host machine. For a
+physical phone, set both URLs to the development computer's LAN address and
+keep port `4000`.
 
 ```bash
-cd app/driver_app && flutter run
-cd app/parent_app && flutter run
+# Run from app/driver_app or app/parent_app.
+flutter run --dart-define-from-file=../../env/dev.json
 ```
 
 Application IDs are `com.example.raad_driver` and `com.example.raad_parent` for now. Set the real reverse-domain prefix before the first Play Store upload: Play rejects `com.example`, and the ID can never change after the first upload.
