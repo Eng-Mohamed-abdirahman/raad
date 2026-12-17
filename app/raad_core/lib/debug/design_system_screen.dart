@@ -100,14 +100,22 @@ class RaadDesignSystemScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Design system'),
-        actions: const [Padding(padding: EdgeInsets.only(right: 16), child: RaadMark(size: 32))],
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 16),
+            child: RaadMark(size: 32),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(RaadSpace.s4),
         children: [
           _section('Colour scales'),
           for (final entry in _scales.entries) ...[
-            Text(entry.key, style: RaadText.mono.copyWith(color: RaadColors.textSecondary)),
+            Text(
+              entry.key,
+              style: RaadText.mono.copyWith(color: RaadColors.textSecondary),
+            ),
             const SizedBox(height: RaadSpace.s1),
             Row(
               children: [
@@ -117,7 +125,10 @@ class RaadDesignSystemScreen extends StatelessWidget {
                       height: 32,
                       decoration: BoxDecoration(
                         color: color,
-                        border: Border.all(color: RaadColors.borderSubtle, width: 0.5),
+                        border: Border.all(
+                          color: RaadColors.borderSubtle,
+                          width: 0.5,
+                        ),
                       ),
                     ),
                   ),
@@ -131,8 +142,13 @@ class RaadDesignSystemScreen extends StatelessWidget {
             runSpacing: RaadSpace.s2,
             children: [
               for (final status in RaadStatus.values) RaadStatusPill(status),
-              for (final status in RaadStatus.values) RaadStatusPill(status, label: status.so),
-              const RaadStatusPill(RaadStatus.late, label: 'Delayed 8 min', large: true),
+              for (final status in RaadStatus.values)
+                RaadStatusPill(status, label: status.so),
+              const RaadStatusPill(
+                RaadStatus.late,
+                label: 'Delayed 8 min',
+                large: true,
+              ),
             ],
           ),
           _section('Text'),
@@ -142,7 +158,12 @@ class RaadDesignSystemScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(entry.key, style: RaadText.caption.copyWith(color: RaadColors.textMuted)),
+                  Text(
+                    entry.key,
+                    style: RaadText.caption.copyWith(
+                      color: RaadColors.textMuted,
+                    ),
+                  ),
                   Text(entry.value.$2, style: entry.value.$1),
                 ],
               ),
@@ -150,7 +171,9 @@ class RaadDesignSystemScreen extends StatelessWidget {
           _section('Buttons'),
           for (final variant in RaadButtonVariant.values)
             Container(
-              color: variant == RaadButtonVariant.inverse ? RaadColors.bgInverse : null,
+              color: variant == RaadButtonVariant.inverse
+                  ? RaadColors.bgInverse
+                  : null,
               padding: const EdgeInsets.symmetric(vertical: RaadSpace.s1),
               child: Wrap(
                 spacing: RaadSpace.s2,
@@ -159,7 +182,9 @@ class RaadDesignSystemScreen extends StatelessWidget {
                 children: [
                   for (final size in RaadButtonSize.values)
                     RaadButton(
-                      label: size == RaadButtonSize.md ? variant.name : size.name,
+                      label: size == RaadButtonSize.md
+                          ? variant.name
+                          : size.name,
                       icon: RaadIcons.bus,
                       variant: variant,
                       size: size,
@@ -168,7 +193,11 @@ class RaadDesignSystemScreen extends StatelessWidget {
                 ],
               ),
             ),
-          RaadButton(label: 'Disabled', onPressed: null, icon: RaadIcons.lock),
+          const RaadButton(
+            label: 'Disabled',
+            onPressed: null,
+            icon: RaadIcons.lock,
+          ),
           const SizedBox(height: RaadSpace.s2),
           RaadButton(
             label: 'Calaamadi in ardayda oo dhan la qaaday',
@@ -180,7 +209,10 @@ class RaadDesignSystemScreen extends StatelessWidget {
           _section('Tags and input'),
           const Wrap(
             spacing: RaadSpace.s2,
-            children: [RaadPlateTag('SL-4471'), RaadPlateTag('Route 07', light: true)],
+            children: [
+              RaadPlateTag('SL-4471'),
+              RaadPlateTag('Route 07', light: true),
+            ],
           ),
           const SizedBox(height: RaadSpace.s3),
           const TextField(decoration: InputDecoration(hintText: 'Hodan Ahmed')),

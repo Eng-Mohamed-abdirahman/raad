@@ -7,7 +7,13 @@ import 'generated/raad_tokens.dart';
 
 /// A Raad UI icon: 24×24 grid, 2px round stroke, drawn in [color] (defaults to the icon theme).
 class RaadIcon extends StatelessWidget {
-  const RaadIcon(this.icon, {super.key, this.size = 24, this.color, this.semanticLabel});
+  const RaadIcon(
+    this.icon, {
+    super.key,
+    this.size = 24,
+    this.color,
+    this.semanticLabel,
+  });
 
   final RaadIcons icon;
   final double size;
@@ -18,7 +24,8 @@ class RaadIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolved = color ?? IconTheme.of(context).color ?? RaadColors.textPrimary;
+    final resolved =
+        color ?? IconTheme.of(context).color ?? RaadColors.textPrimary;
     return SvgPicture.string(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" '
       'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon.svg}</svg>',
@@ -44,13 +51,16 @@ class RaadMark extends StatelessWidget {
     final bg = navyTile ? '#0B1F3A' : '#F5B400';
     final fg = navyTile ? '#F5B400' : '#0B1F3A';
     return SvgPicture.string(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">'
-      '<rect width="48" height="48" rx="13" fill="$bg"/>'
-      '<circle cx="11" cy="37" r="2.6" fill="$fg"/>'
-      '<circle cx="17.5" cy="32.5" r="2.6" fill="$fg"/>'
-      '<circle cx="23" cy="27" r="2.6" fill="$fg"/>'
-      '<path d="M32 30s-7.5-6.2-7.5-12a7.5 7.5 0 0 1 15 0c0 5.8-7.5 12-7.5 12z" fill="$fg"/>'
-      '<circle cx="32" cy="18" r="2.8" fill="$bg"/></svg>',
+      '''
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <rect width="48" height="48" rx="13" fill="$bg"/>
+  <circle cx="11" cy="37" r="2.6" fill="$fg"/>
+  <circle cx="17.5" cy="32.5" r="2.6" fill="$fg"/>
+  <circle cx="23" cy="27" r="2.6" fill="$fg"/>
+  <path d="M32 30s-7.5-6.2-7.5-12a7.5 7.5 0 0 1 15 0c0 5.8-7.5 12-7.5 12z" fill="$fg"/>
+  <circle cx="32" cy="18" r="2.8" fill="$bg"/>
+</svg>
+''',
       width: size,
       height: size,
       semanticsLabel: 'Raad',
@@ -60,7 +70,12 @@ class RaadMark extends StatelessWidget {
 
 /// Trip/bus status: always icon + word + colour, never colour alone.
 class RaadStatusPill extends StatelessWidget {
-  const RaadStatusPill(this.status, {super.key, this.label, this.large = false});
+  const RaadStatusPill(
+    this.status, {
+    super.key,
+    this.label,
+    this.large = false,
+  });
 
   final RaadStatus status;
 
@@ -99,15 +114,23 @@ class RaadStatusPill extends StatelessWidget {
 
 /// Raad button variants from Figma page 0 (primary, secondary, outline, ghost, danger,
 /// success, inverse). Navy text on yellow only; danger is for destructive/SOS actions only.
-enum RaadButtonVariant { primary, secondary, outline, ghost, danger, success, inverse }
+enum RaadButtonVariant {
+  primary,
+  secondary,
+  outline,
+  ghost,
+  danger,
+  success,
+  inverse,
+}
 
 enum RaadButtonSize { sm, md, lg, xl }
 
 class RaadButton extends StatelessWidget {
   const RaadButton({
-    super.key,
     required this.label,
     required this.onPressed,
+    super.key,
     this.icon,
     this.variant = RaadButtonVariant.primary,
     this.size = RaadButtonSize.md,
