@@ -6,6 +6,7 @@ import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { connectDatabases, disconnectDatabases } from './lib/databases.js';
 import { logger } from './lib/logger.js';
+import { registerLocationHandlers } from './sockets/location.js';
 
 const app = createApp();
 const httpServer = createServer(app);
@@ -13,6 +14,11 @@ const httpServer = createServer(app);
 export const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
   cors: { origin: env.CORS_ORIGINS },
 });
+
+// Phase 1 uses test data. Enable production location events with socket auth and
+// bus permissions in P2-06.
+const drainLocationHandlers =
+  env.NODE_ENV === 'production' ? undefined : registerLocationHandlers(io);
 
 io.on('connection', (socket) => {
   logger.debug({ socketId: socket.id }, 'Socket connected');
@@ -52,6 +58,7 @@ async function shutdown(signal: string): Promise<void> {
   try {
     try {
       await io.close();
+      await drainLocationHandlers?.();
     } finally {
       clearTimeout(drainTimeout);
       await disconnectDatabases();

@@ -22,3 +22,7 @@ Viewers subscribe with `bus:join` and unsubscribe with `bus:leave`, passing the 
 | `recordedAt`         | UTC ISO 8601 timestamp of the phone's GPS fix, with a `Z` suffix      |
 
 Include all seven keys, even when `speed` and `heading` are `null`. Use the Zod schema to validate incoming fixes at the API boundary. The Dart model keeps the timestamp as a string so decoding and re-encoding preserves its original precision.
+
+The API accepts existing MongoDB bus IDs and drops fixes with accuracy above 100 metres. Each accepted fix is broadcast to the bus room before its MongoDB write. MongoDB stores the latest GeoJSON point in `[lng, lat]` order. A new viewer receives the last fix from Redis when it holds the latest record, or from MongoDB when Redis is disabled or its cache is stale.
+
+The Phase 1 location handlers run in development and test. P2-06 adds authenticated production access for drivers and viewers.
