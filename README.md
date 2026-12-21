@@ -105,6 +105,7 @@ Application IDs are `com.example.raad_driver` and `com.example.raad_parent` for 
 
 - Branches describe the work only, with no task ID: `feat/save-bus-location`.
 - Commit and PR titles describe the change, with no task ID: `feat(api): save latest bus position`.
+- In the PR's **Task** section, link the Notion card. Add the PR URL to the card's **PR / Branch** field and move it to **In Review**. Move the card to **Done** after the PR merges with passing checks.
 - `npm install` enables the pre-commit hook. It runs Prettier and `dart format` on staged files.
 - `main` only accepts pull requests with green CI. CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`:
   - **API, admin and shared package:** formatting, then `turbo run lint typecheck test build`.
