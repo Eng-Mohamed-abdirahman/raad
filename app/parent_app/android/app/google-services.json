@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "110733000751",
+    "project_id": "raad-dev",
+    "storage_bucket": "raad-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:110733000751:android:a8e065d6ab7286cc9486da",
+        "android_client_info": {
+          "package_name": "com.example.raad_driver"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAI5R4YwXbBtxdtdDJ4ln_p_FP2l75Zox0"
+        },
+        {
+          "current_key": "AIzaSyDvD-hIQWhlMqN5ue2VvJqujbSwwUDu6Ek"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:110733000751:android:07f79f2472de8c849486da",
+        "android_client_info": {
+          "package_name": "com.example.raad_parent"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAI5R4YwXbBtxdtdDJ4ln_p_FP2l75Zox0"
+        },
+        {
+          "current_key": "AIzaSyDvD-hIQWhlMqN5ue2VvJqujbSwwUDu6Ek"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
