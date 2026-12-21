@@ -59,6 +59,8 @@ npm run db:check -w backend
 
 The API refuses to start if MongoDB, or Redis when `REDIS_URL` is set, is unreachable.
 
+Express and Socket.IO share port `4000` by default. `GET /health` returns `200` with `{ "ok": true, "uptime": <seconds> }` once the API is listening. Set `CORS_ORIGINS` to a comma-separated list of browser dashboard origins if you use a URL other than `http://localhost:3000`. The API uses pretty logs in development and JSON logs in production. On Ctrl+C or SIGTERM, it disconnects Socket.IO clients and gives active HTTP requests up to 10 seconds to finish before closing the database connections.
+
 ### Admin accounts
 
 Create the first dashboard admin (the password is typed at a hidden prompt):

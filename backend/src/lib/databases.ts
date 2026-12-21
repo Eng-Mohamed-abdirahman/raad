@@ -51,9 +51,17 @@ export async function connectDatabases(): Promise<void> {
 }
 
 export async function disconnectDatabases(): Promise<void> {
-  await mongoose.disconnect();
-  if (redis) {
-    await redis.quit();
-    redis = undefined;
+  const client = redis;
+  redis = undefined;
+  try {
+    await mongoose.disconnect();
+  } finally {
+    if (client) {
+      try {
+        await client.quit();
+      } finally {
+        client.disconnect();
+      }
+    }
   }
 }
