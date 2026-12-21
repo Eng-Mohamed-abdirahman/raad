@@ -9,6 +9,7 @@ import type { Server } from 'socket.io';
 import { getRedis } from '../lib/databases.js';
 import { logger } from '../lib/logger.js';
 import { BusModel } from '../modules/buses/bus.model.js';
+import { recordPingHistory } from '../modules/pings/ping-history.js';
 
 const MAX_ACCURACY_METRES = 100;
 
@@ -102,6 +103,22 @@ function storedPing(
 export function registerLocationHandlers(io: Server<ClientToServerEvents, ServerToClientEvents>) {
   const pending = new Map<string, Promise<void>>();
 
+  async function broadcastLatestPing(ping: LocationPing, savedAt: number) {
+    const recordedAt = Date.parse(ping.recordedAt);
+    if (recordedAt <= savedAt) return;
+
+    const cached = await getCachedPing(ping.busId);
+    if (cached && Date.parse(cached.recordedAt) >= recordedAt) {
+      // A retry can complete a Mongo write that previously failed after emission.
+      if (Date.parse(cached.recordedAt) > savedAt) return cached;
+      return;
+    }
+
+    await cachePing(ping);
+    io.to(busRoom(ping.busId)).emit('bus:location', ping);
+    return ping;
+  }
+
   // Serialize each bus independently so reconnects and overlapping pings cannot
   // broadcast an older position after a newer one on this server.
   function enqueue(busId: string, work: () => Promise<void>): void {
@@ -127,20 +144,18 @@ export function registerLocationHandlers(io: Server<ClientToServerEvents, Server
       enqueue(ping.busId, async () => {
         const bus = await getBusLocation(ping.busId);
         if (!bus) return;
-        const savedAt = bus.lastSeenAt?.getTime() ?? -Infinity;
-        const recordedAt = Date.parse(ping.recordedAt);
-        if (recordedAt <= savedAt) return;
+        const latest = await broadcastLatestPing(ping, bus.lastSeenAt?.getTime() ?? -Infinity);
 
-        const cached = await getCachedPing(ping.busId);
-        if (cached && Date.parse(cached.recordedAt) >= recordedAt) {
-          // A retry can complete a Mongo write that previously failed after emission.
-          if (Date.parse(cached.recordedAt) > savedAt) await persistPing(cached);
-          return;
-        }
-
-        await cachePing(ping);
-        io.to(busRoom(ping.busId)).emit('bus:location', ping);
-        await persistPing(ping);
+        // Save valid late arrivals for replay even when they cannot move the live marker.
+        await Promise.all([
+          recordPingHistory(ping).catch((err: unknown) => {
+            logger.error({ err, busId: ping.busId }, 'Could not store driver ping history');
+          }),
+          latest &&
+            persistPing(latest).catch((err: unknown) => {
+              logger.error({ err, busId: ping.busId }, 'Could not store latest bus location');
+            }),
+        ]);
       });
     });
 
