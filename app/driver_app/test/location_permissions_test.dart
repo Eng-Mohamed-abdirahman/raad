@@ -66,16 +66,14 @@ Future<void> _tap(WidgetTester tester, String label) async {
 }
 
 Future<void> _resume(WidgetTester tester) async {
-  for (final state in [
+  const [
     AppLifecycleState.inactive,
     AppLifecycleState.hidden,
     AppLifecycleState.paused,
     AppLifecycleState.hidden,
     AppLifecycleState.inactive,
     AppLifecycleState.resumed,
-  ]) {
-    tester.binding.handleAppLifecycleStateChanged(state);
-  }
+  ].forEach(tester.binding.handleAppLifecycleStateChanged);
   await tester.pumpAndSettle();
 }
 
