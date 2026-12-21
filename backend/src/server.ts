@@ -1,3 +1,4 @@
+import { once } from 'node:events';
 import { createServer } from 'node:http';
 import type { ClientToServerEvents, ServerToClientEvents } from '@raad/shared';
 import { Server } from 'socket.io';
@@ -10,28 +11,63 @@ const app = createApp();
 const httpServer = createServer(app);
 
 export const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
-  cors: { origin: '*' },
+  cors: { origin: env.CORS_ORIGINS },
 });
+
+io.on('connection', (socket) => {
+  logger.debug({ socketId: socket.id }, 'Socket connected');
+  socket.on('disconnect', (reason) => {
+    logger.debug({ socketId: socket.id, reason }, 'Socket disconnected');
+  });
+});
+
+const SHUTDOWN_DRAIN_MS = 10_000;
+let stopping = false;
 
 async function start(): Promise<void> {
   await connectDatabases();
+  if (stopping) return;
 
-  httpServer.listen(env.PORT, () => {
-    logger.info({ port: env.PORT }, 'Raad API listening');
-  });
+  await once(httpServer.listen(env.PORT), 'listening');
+  logger.info({ port: env.PORT }, 'Raad API listening');
 }
 
-void start().catch((error: unknown) => {
-  logger.fatal({ error }, 'Failed to start Raad API');
-  process.exitCode = 1;
-});
+const startup = start();
 
 async function shutdown(signal: string): Promise<void> {
+  if (stopping) return;
+  stopping = true;
   logger.info({ signal }, 'Shutting down');
-  io.close();
-  await disconnectDatabases();
-  httpServer.close(() => process.exit(0));
+
+  // Let startup finish acquiring database connections before closing them.
+  await startup.catch(() => undefined);
+
+  // Socket.IO closes its connections and the shared HTTP listener. Allow active
+  // HTTP requests to finish before closing the databases they may be using.
+  const drainTimeout = setTimeout(() => {
+    logger.warn('HTTP drain timed out; closing remaining connections');
+    httpServer.closeAllConnections();
+  }, SHUTDOWN_DRAIN_MS).unref();
+
+  try {
+    try {
+      await io.close();
+    } finally {
+      clearTimeout(drainTimeout);
+      await disconnectDatabases();
+    }
+    logger.info('Raad API stopped');
+  } catch (error) {
+    logger.error({ err: error }, 'Failed to shut down Raad API');
+    process.exitCode = 1;
+  }
 }
+
+void startup.catch((error: unknown) => {
+  logger.fatal({ err: error }, 'Failed to start Raad API');
+  process.exitCode = 1;
+  return shutdown('startup failure');
+});
 
 process.on('SIGINT', () => void shutdown('SIGINT'));
 process.on('SIGTERM', () => void shutdown('SIGTERM'));

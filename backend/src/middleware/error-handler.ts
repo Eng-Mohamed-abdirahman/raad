@@ -50,9 +50,13 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _ne
     return;
   }
 
-  // express.json() rejects a body that is not valid JSON.
-  if ((error as { type?: unknown }).type === 'entity.parse.failed') {
+  const type = (error as { type?: unknown } | null)?.type;
+  if (type === 'entity.parse.failed') {
     send(res, 400, { code: 'invalid_json', message: 'The request body is not valid JSON' });
+    return;
+  }
+  if (type === 'entity.too.large') {
+    send(res, 413, { code: 'payload_too_large', message: 'The request body is too large' });
     return;
   }
 
