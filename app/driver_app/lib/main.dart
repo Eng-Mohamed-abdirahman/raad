@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:raad_core/raad_core.dart';
+import 'package:raad_driver/location/driver_location_permissions.dart';
+import 'package:raad_driver/location/location_permission_screen.dart';
 
 void main() {
   runApp(const RaadDriverApp());
@@ -23,9 +27,58 @@ class RaadDriverApp extends StatelessWidget {
 }
 
 /// The primary screen shown by the Raad driver application.
-class DriverHomeScreen extends StatelessWidget {
+class DriverHomeScreen extends StatefulWidget {
   /// Creates the driver home screen.
-  const DriverHomeScreen({super.key});
+  const DriverHomeScreen({
+    super.key,
+    this.permissions = const DriverLocationPermissions(),
+  });
+
+  /// The Android permission service used to decide if setup is needed.
+  final DriverLocationPermissions permissions;
+
+  @override
+  State<DriverHomeScreen> createState() => _DriverHomeScreenState();
+}
+
+class _DriverHomeScreenState extends State<DriverHomeScreen> {
+  late final AppLifecycleListener _lifecycle;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _refresh() => unawaited(_readLocationStatus());
+
+  Future<void> _readLocationStatus() async {
+    if (!widget.permissions.isSupported) return;
+    try {
+      final status = await widget.permissions.read();
+      if (mounted) setState(() => _ready = status.ready);
+    } on Object {
+      if (mounted) setState(() => _ready = false);
+    }
+  }
+
+  Future<void> _openLocationSetup() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            LocationPermissionScreen(permissions: widget.permissions),
+      ),
+    );
+    if (mounted) await _readLocationStatus();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,13 +95,14 @@ class DriverHomeScreen extends StatelessWidget {
             IconButton(
               tooltip: 'Design system',
               icon: const RaadIcon(RaadIcons.layers, color: RaadColors.white),
-              onPressed: () => Navigator.of(
-                context,
-              ).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const RaadDesignSystemScreen(),
-                ),
-              ),
+              onPressed: () =>
+                  Navigator.of(
+                    context,
+                  ).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RaadDesignSystemScreen(),
+                    ),
+                  ),
             ),
         ],
       ),
@@ -63,6 +117,17 @@ class DriverHomeScreen extends StatelessWidget {
               'Trips, stops and location sharing come next.',
               style: RaadText.body.copyWith(color: RaadColors.textSecondary),
             ),
+            if (widget.permissions.isSupported && !_ready) ...[
+              const SizedBox(height: RaadSpace.s6),
+              RaadButton(
+                label:
+                    View.of(context).platformDispatcher.locale.languageCode ==
+                        'so'
+                    ? 'Deji gelitaanka goobta'
+                    : 'Set up location',
+                onPressed: _openLocationSetup,
+              ),
+            ],
           ],
         ),
       ),
