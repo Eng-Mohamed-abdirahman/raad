@@ -9,7 +9,7 @@ plugins {
 
 android {
     namespace = "com.example.raad_driver"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
