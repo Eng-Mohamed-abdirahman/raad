@@ -132,14 +132,22 @@ class RaadButton extends StatelessWidget {
     required this.onPressed,
     super.key,
     this.icon,
+    this.leading,
+    this.labelStyle,
     this.variant = RaadButtonVariant.primary,
     this.size = RaadButtonSize.md,
     this.expand = false,
-  });
+  }) : assert(icon == null || leading == null, 'Use either icon or leading');
 
   final String label;
   final VoidCallback? onPressed;
   final RaadIcons? icon;
+
+  /// A custom widget shown before the label in place of [icon].
+  final Widget? leading;
+
+  /// An override for the button's default label typography.
+  final TextStyle? labelStyle;
   final RaadButtonVariant variant;
   final RaadButtonSize size;
 
@@ -184,16 +192,19 @@ class RaadButton extends StatelessWidget {
                 ? const BorderSide(color: RaadColors.navy900, width: 1.5)
                 : BorderSide.none,
           ),
-          textStyle: RaadText.title.copyWith(
-            fontSize: fontSize,
-            fontWeight: FontWeight.values[weight ~/ 100 - 1],
-            fontVariations: [FontVariation('wght', weight.toDouble())],
-          ),
+          textStyle:
+              labelStyle ??
+              RaadText.title.copyWith(
+                fontSize: fontSize,
+                fontWeight: FontWeight.values[weight ~/ 100 - 1],
+                fontVariations: [FontVariation('wght', weight.toDouble())],
+              ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            if (leading != null) ...[leading!, const SizedBox(width: 8)],
             if (icon != null) ...[
               RaadIcon(icon!, size: size == RaadButtonSize.xl ? 24 : 20),
               const SizedBox(width: 8),
