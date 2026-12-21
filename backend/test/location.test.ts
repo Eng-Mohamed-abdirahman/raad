@@ -1,10 +1,12 @@
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { busRoom, type LocationPing } from '@raad/shared';
+import mongoose from 'mongoose';
 import { Server } from 'socket.io';
 import { io as connect, type Socket } from 'socket.io-client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BusModel } from '../src/modules/buses/bus.model.js';
+import { ensurePingHistoryCollection, getTrackForBus } from '../src/modules/pings/ping-history.js';
 import { registerLocationHandlers } from '../src/sockets/location.js';
 import { useTestDatabase } from './helpers/database.js';
 
@@ -30,6 +32,11 @@ vi.mock('../src/lib/databases.js', () => ({
 
 describe('live driver locations', () => {
   useTestDatabase();
+
+  beforeAll(async () => {
+    // Scheduling two initializers also exercises creation when startup overlaps.
+    await Promise.all([ensurePingHistoryCollection(), ensurePingHistoryCollection()]);
+  });
 
   let server: Server;
   let drain: ReturnType<typeof registerLocationHandlers>;
@@ -95,7 +102,7 @@ describe('live driver locations', () => {
       speed: null,
       heading: null,
       accuracy: 100,
-      recordedAt: '2026-12-21T08:00:00.123Z',
+      recordedAt: new Date().toISOString(),
     };
   }
 
@@ -128,6 +135,18 @@ describe('live driver locations', () => {
     const saved = await BusModel.findById(bus._id).lean();
     expect(saved?.lastLocation).toEqual({ type: 'Point', coordinates: [ping.lng, ping.lat] });
     expect(saved?.lastSeenAt).toEqual(new Date(ping.recordedAt));
+    const recordedAt = new Date(ping.recordedAt);
+    const track = await getTrackForBus(ping.busId, recordedAt, recordedAt);
+    expect(track).toEqual([
+      expect.objectContaining({
+        meta: { busId: bus._id, tripId: null },
+        recordedAt,
+        location: { type: 'Point', coordinates: [ping.lng, ping.lat] },
+        speed: null,
+        heading: null,
+        accuracy: 100,
+      }),
+    ]);
     if (redis) {
       expect(cache.client.hset).toHaveBeenCalledExactlyOnceWith(`${busRoom(ping.busId)}:last`, {
         ...ping,
@@ -162,11 +181,47 @@ describe('live driver locations', () => {
     laterViewer.emit('bus:join', latest.busId);
     await expect(replay).resolves.toEqual(latest);
 
-    const next = { ...latest, recordedAt: '2026-12-21T08:00:01.123Z' };
+    const firstTime = Date.parse(latest.recordedAt);
+    const late = { ...latest, recordedAt: new Date(firstTime - 1000).toISOString() };
+    const next = { ...latest, recordedAt: new Date(firstTime + 1000).toISOString() };
     const nextBroadcast = receivePing(laterViewer);
-    driver.emit('driver:location', { ...latest, recordedAt: '2026-12-21T07:59:59.123Z' });
+    driver.emit('driver:location', late);
+    driver.emit('driver:location', late);
     driver.emit('driver:location', next);
     await expect(nextBroadcast).resolves.toEqual(next);
     expect(afterLeave).not.toHaveBeenCalled();
+
+    await drain();
+    const track = await getTrackForBus(
+      latest.busId,
+      new Date(late.recordedAt),
+      new Date(next.recordedAt),
+    );
+    expect(track.map(({ recordedAt }) => recordedAt.toISOString())).toEqual([
+      late.recordedAt,
+      latest.recordedAt,
+      next.recordedAt,
+    ]);
+    const restricted = await getTrackForBus(
+      latest.busId,
+      new Date(firstTime),
+      new Date(firstTime + 500),
+    );
+    expect(restricted.map(({ recordedAt }) => recordedAt.toISOString())).toEqual([
+      latest.recordedAt,
+    ]);
+  });
+
+  it('configures the time-series collection and its 60-day retention', async () => {
+    const info = await mongoose.connection.db
+      ?.listCollections({ name: 'pings' }, { nameOnly: false })
+      .next();
+    expect(info).toMatchObject({
+      type: 'timeseries',
+      options: {
+        timeseries: { timeField: 'recordedAt', metaField: 'meta', granularity: 'seconds' },
+        expireAfterSeconds: 5_184_000,
+      },
+    });
   });
 });

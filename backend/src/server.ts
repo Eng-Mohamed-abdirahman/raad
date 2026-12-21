@@ -6,6 +6,7 @@ import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { connectDatabases, disconnectDatabases } from './lib/databases.js';
 import { logger } from './lib/logger.js';
+import { ensurePingHistoryCollection } from './modules/pings/ping-history.js';
 import { registerLocationHandlers } from './sockets/location.js';
 
 const app = createApp();
@@ -32,6 +33,8 @@ let stopping = false;
 
 async function start(): Promise<void> {
   await connectDatabases();
+  if (stopping) return;
+  await ensurePingHistoryCollection();
   if (stopping) return;
 
   await once(httpServer.listen(env.PORT), 'listening');
